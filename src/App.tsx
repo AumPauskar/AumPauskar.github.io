@@ -11,6 +11,7 @@ import { SkillsPage } from "./pages/SkillsPage";
 import { BlogPage } from "./pages/BlogPage";
 import { RoadmapPage } from "./pages/RoadmapPage";
 import { RoadmapDetail } from "./pages/RoadmapDetail";
+import { CertificatesPage } from "./pages/CertificatesPage";
 
 // --- Import Skill Page Components ---
 import { AWSSkillPage } from "./pages/skills/aws";
@@ -66,6 +67,7 @@ const router = createHashRouter([
       { path: "/blog", element: <BlogPage /> },
       { path: "/roadmap", element: <RoadmapPage /> },
       { path: "/roadmap/:track", element: <RoadmapDetail /> },
+      { path: "/certificates", element: <CertificatesPage /> },
       // --- Add skill routes here ---
       { path: "/skills/aws", element: <AWSSkillPage /> },
       { path: "/skills/android", element: <AndroidSkillPage /> },

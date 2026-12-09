@@ -24,6 +24,7 @@ export function MenuBar() {
     { to: "/about", text: "About Me" },
     { href: "https://github.com/AumPauskar", text: "Projects" },
     { to: "/skills", text: "Skills" },
+    { to: "/certificates", text: "Certificates" },
     { to: "/roadmap", text: "Roadmap" },
     { href: "http://aumpauskar.github.io/blog/", text: "Blog" },
     { to: "/contact", text: "Contact" },
