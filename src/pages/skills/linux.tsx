@@ -1,11 +1,4 @@
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { SkillShowcase } from "@/components/SkillShowcase";
 
 const linuxProjects = [
   {
@@ -27,30 +20,10 @@ const linuxProjects = [
 
 export function LinuxSkillPage() {
   return (
-    <div>
-      <h1 className="text-3xl font-bold mb-4">Linux & Scripting Projects</h1>
-      <p className="mb-8 text-lg text-muted-foreground">
-        I am comfortable in a Linux environment and proficient with the command line. Here are some projects that showcase my scripting and administration skills.
-      </p>
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {linuxProjects.map((project) => (
-          <Card key={project.name} className="flex flex-col">
-            <CardHeader>
-              <CardTitle>{project.name}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex-grow">
-              <p className="text-sm text-muted-foreground">{project.description}</p>
-            </CardContent>
-            <CardFooter>
-              <Button asChild className="w-full">
-                <a href={project.link} target="_blank" rel="noopener noreferrer">
-                  View Project
-                </a>
-              </Button>
-            </CardFooter>
-          </Card>
-        ))}
-      </div>
-    </div>
+    <SkillShowcase
+      title={'Linux & Scripting Projects'}
+      description={'I am comfortable in a Linux environment and proficient with the command line. Here are some projects that showcase my scripting and administration skills.'}
+      projects={linuxProjects}
+    />
   );
 }

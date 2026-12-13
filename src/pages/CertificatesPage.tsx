@@ -1,12 +1,7 @@
 import { useEffect, useState } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Award, ExternalLink, Loader2 } from "lucide-react";
+import { CardSpotlight } from "@/components/ui/card-spotlight";
+import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 
 type Certificate = {
   title: string;
@@ -55,67 +50,79 @@ export function CertificatesPage() {
   }, []);
 
   return (
-    <div className="container mx-auto px-4 py-12 max-w-6xl">
-      <div className="text-center mb-12 space-y-4">
-        <h1 className="text-4xl md:text-5xl font-bold">Certificates</h1>
-        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+    <div className="container mx-auto max-w-6xl px-4 py-14">
+      <div className="mb-12 space-y-3 text-center">
+        <span className="inline-block rounded-full border border-neutral-200 dark:border-white/[0.14] bg-white/70 dark:bg-neutral-900/70 px-3.5 py-1 text-xs font-medium text-cyan-600 dark:text-cyan-400">
+          Credentials
+        </span>
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+          Certificates
+        </h1>
+        <p className="mx-auto max-w-2xl text-base text-muted-foreground">
           Certifications and credentials earned along my learning journey.
         </p>
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-          <Loader2 className="w-8 h-8 animate-spin mb-3" />
-          <p>Loading certificates...</p>
+        <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
+          <Loader2 className="mb-3 h-8 w-8 animate-spin text-cyan-500" />
+          <p className="text-sm">Loading certificates from repository...</p>
         </div>
       ) : error ? (
-        <div className="text-center py-16 border-2 border-dashed rounded-lg text-muted-foreground">
-          <Award className="w-12 h-12 mx-auto mb-4 opacity-50" />
+        <CardSpotlight className="mx-auto max-w-xl text-center py-12">
+          <Award className="mx-auto mb-4 h-12 w-12 text-muted-foreground opacity-60" />
           <p className="text-lg font-medium text-destructive">{error}</p>
-          <p className="text-sm mt-1">
-            Check that <code className="text-foreground">CERTIFICATES_DATA_URL</code> in{" "}
+          <p className="mt-2 text-sm text-muted-foreground">
+            Check that{" "}
+            <code className="text-foreground">CERTIFICATES_DATA_URL</code> in{" "}
             <code className="text-foreground">src/pages/CertificatesPage.tsx</code>{" "}
             points to a valid JSON file.
           </p>
-        </div>
+        </CardSpotlight>
       ) : certificates.length === 0 ? (
-        <div className="text-center py-16 border-2 border-dashed rounded-lg text-muted-foreground">
-          <Award className="w-12 h-12 mx-auto mb-4 opacity-50" />
+        <CardSpotlight className="mx-auto max-w-xl text-center py-12">
+          <Award className="mx-auto mb-4 h-12 w-12 text-muted-foreground opacity-60" />
           <p className="text-lg font-medium">No certificates found.</p>
-        </div>
+        </CardSpotlight>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {certificates.map((cert, index) => (
-            <Card
-              key={index}
-              className="flex flex-col justify-between hover:shadow-lg transition-shadow duration-300 border-2 hover:border-primary/50"
+            <CardSpotlight
+              key={`${cert.title}-${index}`}
+              className="flex flex-col justify-between"
             >
-              <CardHeader>
-                <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                  <Award className="w-6 h-6 text-primary" />
+              <div>
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/15 to-violet-500/15 border border-cyan-500/20">
+                  <Award className="h-6 w-6 text-cyan-500" />
                 </div>
-                <CardTitle className="text-xl">{cert.title}</CardTitle>
-                <CardDescription className="text-sm mt-1">
+                <h2 className="text-xl font-bold tracking-tight">
+                  {cert.title}
+                </h2>
+                <p className="mt-1 text-xs font-medium text-muted-foreground">
                   {cert.issuer} • {cert.date}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
+                </p>
                 {cert.description && (
-                  <p className="text-sm text-muted-foreground">{cert.description}</p>
+                  <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                    {cert.description}
+                  </p>
                 )}
-                {cert.credentialUrl && (
-                  <a
+              </div>
+
+              {cert.credentialUrl && (
+                <div className="mt-6 pt-2">
+                  <HoverBorderGradient
+                    as="a"
                     href={cert.credentialUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center text-sm font-medium text-primary hover:underline"
+                    className="px-4 py-2 text-xs"
                   >
-                    View Credential
-                    <ExternalLink className="w-4 h-4 ml-1" />
-                  </a>
-                )}
-              </CardContent>
-            </Card>
+                    <span>View Credential</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </HoverBorderGradient>
+                </div>
+              )}
+            </CardSpotlight>
           ))}
         </div>
       )}

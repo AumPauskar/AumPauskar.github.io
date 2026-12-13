@@ -1,131 +1,108 @@
 import { useState } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
+import { ArrowLeft, ChevronDown } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { roadmaps } from "@/data/roadmaps";
-import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Timeline, type TimelineEntry } from "@/components/ui/timeline";
+import { CardSpotlight } from "@/components/ui/card-spotlight";
+import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 
 export function RoadmapDetail() {
-    const { track } = useParams<{ track: string }>();
-    const [expandedId, setExpandedId] = useState<string | null>(null);
+  const { track } = useParams<{ track: string }>();
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
-    // If the track is not found, redirect to the main roadmap page
-    // The type assertion is needed because useParams can return undefined, 
-    // but we know 'roadmaps' keys are strings. 
-    const currentRoadmap = track && roadmaps[track as keyof typeof roadmaps];
+  const currentRoadmap = track && roadmaps[track as keyof typeof roadmaps];
 
-    if (!currentRoadmap) {
-        return <Navigate to="/roadmap" replace />;
-    }
+  if (!currentRoadmap) {
+    return <Navigate to="/roadmap" replace />;
+  }
 
-    const toggleExpand = (id: string) => {
-        setExpandedId(expandedId === id ? null : id);
+  const toggleExpand = (id: string) => {
+    setExpandedId((prev) => (prev === id ? null : id));
+  };
+
+  const timelineData: TimelineEntry[] = currentRoadmap.items.map((item) => {
+    const isExpanded = expandedId === item.id;
+    const Icon = item.icon;
+
+    return {
+      id: item.id,
+      title: item.title,
+      content: (
+        <CardSpotlight
+          className={cn(
+            "cursor-pointer transition-all",
+            isExpanded && "ring-1 ring-cyan-500/60"
+          )}
+          onClick={() => toggleExpand(item.id)}
+        >
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/15 to-violet-500/15 border border-cyan-500/20 text-cyan-500">
+                <Icon className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">
+                  {item.description}
+                </p>
+              </div>
+            </div>
+            <ChevronDown
+              className={cn(
+                "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 mt-1",
+                isExpanded && "rotate-180 text-cyan-500"
+              )}
+            />
+          </div>
+
+          <AnimatePresence initial={false}>
+            <motion.div
+              initial={false}
+              animate={{ opacity: 1 }}
+              className="mt-5 pt-4 border-t border-neutral-200/70 dark:border-white/[0.08]"
+            >
+              <h4 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Key Topics
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {item.topics.map((topic) => (
+                  <span
+                    key={topic}
+                    className="inline-flex items-center rounded-full border border-neutral-200 dark:border-white/[0.12] bg-neutral-100/80 dark:bg-neutral-900/80 px-3 py-1 text-xs font-medium text-neutral-800 dark:text-neutral-200"
+                  >
+                    {topic}
+                  </span>
+                ))}
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </CardSpotlight>
+      ),
     };
+  });
 
-    return (
-        <div className="container mx-auto px-4 py-8 max-w-4xl">
-            <div className="mb-8">
-                <Button variant="ghost" asChild className="mb-4 pl-0 hover:pl-2 transition-all">
-                    <Link to="/roadmap" className="flex items-center gap-2 text-muted-foreground hover:text-primary">
-                        <ArrowLeft className="w-4 h-4" />
-                        Back to Roadmaps
-                    </Link>
-                </Button>
-                <div className="text-center space-y-4">
-                    <h1 className="text-4xl md:text-5xl font-bold capitalize">
-                        {currentRoadmap.title}
-                    </h1>
-                    <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                        {currentRoadmap.description}
-                    </p>
-                </div>
-            </div>
+  return (
+    <div className="container mx-auto max-w-5xl px-4 py-12">
+      <div className="mb-10">
+        <Link to="/roadmap" className="inline-block mb-6">
+          <HoverBorderGradient as="span" className="px-4 py-2 text-xs">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Roadmaps</span>
+          </HoverBorderGradient>
+        </Link>
 
-            <div className="relative">
-                {/* Vertical Line */}
-                <div className="absolute left-4 md:left-1/2 top-4 bottom-4 w-0.5 bg-border -translate-x-1/2 hidden md:block" />
-                <div className="absolute left-6 top-4 bottom-4 w-0.5 bg-border -translate-x-1/2 md:hidden" />
-
-                <div className="space-y-8">
-                    {currentRoadmap.items.map((item, index) => {
-                        const isEven = index % 2 === 0;
-                        const isExpanded = expandedId === item.id;
-
-                        return (
-                            <div
-                                key={item.id}
-                                className={cn(
-                                    "relative flex flex-col md:flex-row gap-8 items-start md:items-center group",
-                                    isEven ? "md:flex-row-reverse text-right" : "text-left"
-                                )}
-                            >
-                                {/* Timeline Dot */}
-                                <div className="absolute left-6 md:left-1/2 w-4 h-4 bg-background border-4 border-primary rounded-full z-10 -translate-x-1/2 mt-1 md:mt-0" />
-
-                                {/* Content Card */}
-                                <div
-                                    className={cn(
-                                        "ml-12 md:ml-0 md:w-[calc(50%-2rem)] transition-all duration-300 ease-in-out cursor-pointer",
-                                        "rounded-xl border bg-card text-card-foreground shadow-sm hover:shadow-md",
-                                        isExpanded ? "ring-2 ring-primary" : ""
-                                    )}
-                                    // Expand on hover
-                                    onMouseEnter={() => setExpandedId(item.id)}
-                                    // Collapse on mouse leave
-                                    onMouseLeave={() => setExpandedId(null)}
-                                    // Toggle on click (essential for touch devices or if user clicks)
-                                    onClick={() => toggleExpand(item.id)}
-                                >
-                                    <div className="p-6">
-                                        <div className={cn(
-                                            "flex items-center gap-4 mb-2",
-                                            isEven ? "md:flex-row-reverse" : ""
-                                        )}>
-                                            <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                                                <item.icon className="w-6 h-6" />
-                                            </div>
-                                            <h3 className="text-xl font-semibold tracking-tight">
-                                                {item.title}
-                                            </h3>
-                                        </div>
-
-                                        <p className="text-muted-foreground text-sm mb-0">
-                                            {item.description}
-                                        </p>
-
-                                        <div
-                                            className={cn(
-                                                "grid overflow-hidden transition-all duration-300 ease-in-out",
-                                                isExpanded ? "grid-rows-[1fr] mt-4 opacity-100" : "grid-rows-[0fr] opacity-0"
-                                            )}
-                                        >
-                                            <div className="min-h-0">
-                                                <div className="h-px w-full bg-border mb-4" />
-                                                <h4 className="font-medium mb-2 text-sm text-foreground/80">Key Topics:</h4>
-                                                <ul className={cn(
-                                                    "space-y-1 text-sm text-muted-foreground",
-                                                    isEven ? "md:items-end" : "md:items-start",
-                                                    "flex flex-col"
-                                                )}>
-                                                    {item.topics.map((topic) => (
-                                                        <li key={topic} className="flex items-center gap-2">
-                                                            <span className="w-1.5 h-1.5 rounded-full bg-primary/60 shrink-0" />
-                                                            {topic}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Spacer for the other side (desktop only) */}
-                                <div className="hidden md:block md:w-[calc(50%-2rem)]" />
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
+        <div className="text-center space-y-3">
+          <h1 className="text-4xl font-bold tracking-tight capitalize sm:text-5xl">
+            {currentRoadmap.title}
+          </h1>
+          <p className="mx-auto max-w-2xl text-base text-muted-foreground">
+            {currentRoadmap.description}
+          </p>
         </div>
-    );
+      </div>
+
+      <Timeline data={timelineData} />
+    </div>
+  );
 }

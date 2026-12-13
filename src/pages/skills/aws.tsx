@@ -1,10 +1,9 @@
-// src/pages/skills/aws.tsx
+import { SkillShowcase } from "@/components/SkillShowcase";
 
 export function AWSSkillPage() {
   return (
-    <div>
-      <h1 className="text-3xl font-bold">AWS</h1>
-      {/* Content about AWS skills will go here */}
-    </div>
+    <SkillShowcase
+      title={'AWS'}
+    />
   );
 }

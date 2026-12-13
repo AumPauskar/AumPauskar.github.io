@@ -1,11 +1,4 @@
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { SkillShowcase } from "@/components/SkillShowcase";
 
 const gitProjects = [
   {
@@ -27,30 +20,10 @@ const gitProjects = [
 
 export function GitSkillPage() {
   return (
-    <div>
-      <h1 className="text-3xl font-bold mb-4">Git & Version Control</h1>
-      <p className="mb-8 text-lg text-muted-foreground">
-        I am proficient in using Git for version control. Here are some projects that highlight my experience with collaborative workflows.
-      </p>
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {gitProjects.map((project) => (
-          <Card key={project.name} className="flex flex-col">
-            <CardHeader>
-              <CardTitle>{project.name}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex-grow">
-              <p className="text-sm text-muted-foreground">{project.description}</p>
-            </CardContent>
-            <CardFooter>
-              <Button asChild className="w-full">
-                <a href={project.link} target="_blank" rel="noopener noreferrer">
-                  View Project
-                </a>
-              </Button>
-            </CardFooter>
-          </Card>
-        ))}
-      </div>
-    </div>
+    <SkillShowcase
+      title={'Git & Version Control'}
+      description={'I am proficient in using Git for version control. Here are some projects that highlight my experience with collaborative workflows.'}
+      projects={gitProjects}
+    />
   );
 }

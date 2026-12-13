@@ -1,11 +1,4 @@
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { SkillShowcase } from "@/components/SkillShowcase";
 
 const figmaProjects = [
   {
@@ -27,30 +20,10 @@ const figmaProjects = [
 
 export function FigmaSkillPage() {
   return (
-    <div>
-      <h1 className="text-3xl font-bold mb-4">Figma Projects</h1>
-      <p className="mb-8 text-lg text-muted-foreground">
-        I use Figma for UI/UX design, creating wireframes, mockups, and prototypes. Here are some examples of my design work.
-      </p>
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {figmaProjects.map((project) => (
-          <Card key={project.name} className="flex flex-col">
-            <CardHeader>
-              <CardTitle>{project.name}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex-grow">
-              <p className="text-sm text-muted-foreground">{project.description}</p>
-            </CardContent>
-            <CardFooter>
-              <Button asChild className="w-full">
-                <a href={project.link} target="_blank" rel="noopener noreferrer">
-                  View Project
-                </a>
-              </Button>
-            </CardFooter>
-          </Card>
-        ))}
-      </div>
-    </div>
+    <SkillShowcase
+      title={'Figma Projects'}
+      description={'I use Figma for UI/UX design, creating wireframes, mockups, and prototypes. Here are some examples of my design work.'}
+      projects={figmaProjects}
+    />
   );
 }

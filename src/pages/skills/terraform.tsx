@@ -1,11 +1,4 @@
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { SkillShowcase } from "@/components/SkillShowcase";
 
 const terraformProjects = [
   {
@@ -27,30 +20,10 @@ const terraformProjects = [
 
 export function TerraformSkillPage() {
   return (
-    <div>
-      <h1 className="text-3xl font-bold mb-4">Terraform Projects</h1>
-      <p className="mb-8 text-lg text-muted-foreground">
-        I use Terraform for Infrastructure as Code to define and provision cloud resources declaratively. Here are some of my IaC projects.
-      </p>
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {terraformProjects.map((project) => (
-          <Card key={project.name} className="flex flex-col">
-            <CardHeader>
-              <CardTitle>{project.name}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex-grow">
-              <p className="text-sm text-muted-foreground">{project.description}</p>
-            </CardContent>
-            <CardFooter>
-              <Button asChild className="w-full">
-                <a href={project.link} target="_blank" rel="noopener noreferrer">
-                  View Project
-                </a>
-              </Button>
-            </CardFooter>
-          </Card>
-        ))}
-      </div>
-    </div>
+    <SkillShowcase
+      title={'Terraform Projects'}
+      description={'I use Terraform for Infrastructure as Code to define and provision cloud resources declaratively. Here are some of my IaC projects.'}
+      projects={terraformProjects}
+    />
   );
 }

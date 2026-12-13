@@ -1,11 +1,4 @@
-// src/pages/skills/ecommerce.tsx
-
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SkillShowcase } from "@/components/SkillShowcase";
 
 const ecommerceProjects = [
   {
@@ -27,23 +20,11 @@ const ecommerceProjects = [
 
 export function EcommerceSkillPage() {
   return (
-    <div>
-      <h1 className="text-3xl font-bold mb-4">eCommerce Projects</h1>
-      <p className="mb-8 text-lg text-muted-foreground">
-        Here are some of the eCommerce platforms I've worked with.
-      </p>
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {ecommerceProjects.map((project) => (
-          <Card key={project.name} className="flex flex-col">
-            <CardHeader>
-              <CardTitle>{project.name}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex-grow">
-              <p className="text-sm text-muted-foreground">{project.description}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
+    <SkillShowcase
+      title={'eCommerce Projects'}
+      description={"Here are some of the eCommerce platforms I've worked with."}
+      projects={ecommerceProjects}
+      showLinks={false}
+    />
   );
 }
