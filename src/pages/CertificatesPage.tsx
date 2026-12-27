@@ -1,24 +1,65 @@
 import { useEffect, useState } from "react";
-import { Award, ExternalLink, Loader2 } from "lucide-react";
+import { Award, ExternalLink, FileText, Loader2 } from "lucide-react";
 import { CardSpotlight } from "@/components/ui/card-spotlight";
 import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
+import { PdfPreviewModal, PdfThumbnail } from "@/components/PdfViewer";
 
 type Certificate = {
   title: string;
   issuer: string;
   date: string;
   credentialUrl?: string;
+  pdfUrl?: string;
   description?: string;
 };
+
+const DEFAULT_CERTIFICATES: Certificate[] = [
+  {
+    title: "IEI Hack to Future 2024",
+    issuer: "Hackathon",
+    date: "2024",
+    pdfUrl:
+      "https://raw.githubusercontent.com/AumPauskar/repo-media/main/github.io/hackathons/IEI_hacktofuture_2024.pdf",
+  },
+  {
+    title: "CodeFiesta 2024",
+    issuer: "Hackathon",
+    date: "2024",
+    pdfUrl:
+      "https://raw.githubusercontent.com/AumPauskar/repo-media/main/github.io/hackathons/codefiesta_2024.pdf",
+  },
+  {
+    title: "TCE Hackathon 2023",
+    issuer: "Thiagarajar College of Engineering",
+    date: "2023",
+    pdfUrl:
+      "https://raw.githubusercontent.com/AumPauskar/repo-media/main/github.io/hackathons/tce_2023.pdf",
+  },
+  {
+    title: "TCE Hackathon 2024",
+    issuer: "Thiagarajar College of Engineering",
+    date: "2024",
+    pdfUrl:
+      "https://raw.githubusercontent.com/AumPauskar/repo-media/main/github.io/hackathons/tce_2024.pdf",
+  },
+  {
+    title: "Technisium 2023",
+    issuer: "Hackathon",
+    date: "2023",
+    pdfUrl:
+      "https://raw.githubusercontent.com/AumPauskar/repo-media/main/github.io/hackathons/technisium_certificate_2023.pdf",
+  },
+];
 
 // Point this to the raw JSON file in your certificates repository
 const CERTIFICATES_DATA_URL =
   "https://raw.githubusercontent.com/AumPauskar/certificates/main/certificates.json";
 
 export function CertificatesPage() {
-  const [certificates, setCertificates] = useState<Certificate[]>([]);
+  const [certificates, setCertificates] = useState<Certificate[]>(DEFAULT_CERTIFICATES);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedPdf, setSelectedPdf] = useState<Certificate | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -34,12 +75,20 @@ export function CertificatesPage() {
           throw new Error(`Failed to fetch certificates (${response.status})`);
         }
         const data: Certificate[] = await response.json();
-        setCertificates(Array.isArray(data) ? data : []);
+        if (Array.isArray(data) && data.length > 0) {
+          const externalUrls = new Set(
+            data.map((certificate) => certificate.pdfUrl ?? certificate.credentialUrl)
+          );
+          const uniqueDefaults = DEFAULT_CERTIFICATES.filter(
+            (certificate) =>
+              !externalUrls.has(certificate.pdfUrl) &&
+              !externalUrls.has(certificate.credentialUrl)
+          );
+          setCertificates([...uniqueDefaults, ...data]);
+        }
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
-        setError(
-          err instanceof Error ? err.message : "Failed to load certificates"
-        );
+        // The built-in entries remain visible when the optional JSON repository is unavailable.
       } finally {
         setLoading(false);
       }
@@ -48,6 +97,14 @@ export function CertificatesPage() {
     fetchCertificates();
     return () => controller.abort();
   }, []);
+
+  const getPdfUrl = (cert: Certificate) => {
+    if (cert.pdfUrl) return cert.pdfUrl;
+    if (cert.credentialUrl?.toLowerCase().includes(".pdf")) {
+      return cert.credentialUrl;
+    }
+    return null;
+  };
 
   return (
     <div className="container mx-auto max-w-6xl px-4 py-14">
@@ -86,45 +143,82 @@ export function CertificatesPage() {
         </CardSpotlight>
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {certificates.map((cert, index) => (
-            <CardSpotlight
-              key={`${cert.title}-${index}`}
-              className="flex flex-col justify-between"
-            >
-              <div>
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/15 to-violet-500/15 border border-cyan-500/20">
-                  <Award className="h-6 w-6 text-cyan-500" />
-                </div>
-                <h2 className="text-xl font-bold tracking-tight">
-                  {cert.title}
-                </h2>
-                <p className="mt-1 text-xs font-medium text-muted-foreground">
-                  {cert.issuer} • {cert.date}
-                </p>
-                {cert.description && (
-                  <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                    {cert.description}
-                  </p>
-                )}
-              </div>
+          {certificates.map((cert, index) => {
+            const pdfUrl = getPdfUrl(cert);
 
-              {cert.credentialUrl && (
-                <div className="mt-6 pt-2">
-                  <HoverBorderGradient
-                    as="a"
-                    href={cert.credentialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2 text-xs"
-                  >
-                    <span>View Credential</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </HoverBorderGradient>
+            return (
+              <CardSpotlight
+                key={`${cert.title}-${index}`}
+                className="flex flex-col justify-between"
+              >
+                <div>
+                  {pdfUrl ? (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPdf(cert)}
+                      className="group mb-4 block h-52 w-full overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100 text-left transition-colors hover:border-cyan-500/50 dark:border-white/[0.14] dark:bg-neutral-950"
+                      aria-label={`Preview ${cert.title}`}
+                    >
+                      <PdfThumbnail url={pdfUrl} title={cert.title} />
+                    </button>
+                  ) : (
+                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/15 to-violet-500/15 border border-cyan-500/20">
+                      <Award className="h-6 w-6 text-cyan-500" />
+                    </div>
+                  )}
+                  <h2 className="text-xl font-bold tracking-tight">
+                    {cert.title}
+                  </h2>
+                  <p className="mt-1 text-xs font-medium text-muted-foreground">
+                    {cert.issuer} • {cert.date}
+                  </p>
+                  {cert.description && (
+                    <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                      {cert.description}
+                    </p>
+                  )}
                 </div>
-              )}
-            </CardSpotlight>
-          ))}
+
+                {(pdfUrl || cert.credentialUrl) && (
+                  <div className="mt-6 flex flex-wrap gap-3 pt-2">
+                    {pdfUrl && (
+                      <HoverBorderGradient
+                        as="button"
+                        type="button"
+                        onClick={() => setSelectedPdf(cert)}
+                        className="px-4 py-2 text-xs"
+                      >
+                        <span>View PDF</span>
+                        <FileText className="h-3.5 w-3.5" />
+                      </HoverBorderGradient>
+                    )}
+                    {cert.credentialUrl && cert.credentialUrl !== pdfUrl && (
+                      <HoverBorderGradient
+                        as="a"
+                        href={cert.credentialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-4 py-2 text-xs"
+                      >
+                        <span>View Credential</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </HoverBorderGradient>
+                    )}
+                  </div>
+                )}
+              </CardSpotlight>
+            );
+          })}
         </div>
+      )}
+
+      {selectedPdf && getPdfUrl(selectedPdf) && (
+        <PdfPreviewModal
+          url={getPdfUrl(selectedPdf)!}
+          title={selectedPdf.title}
+          issuer={selectedPdf.issuer}
+          onClose={() => setSelectedPdf(null)}
+        />
       )}
     </div>
   );
