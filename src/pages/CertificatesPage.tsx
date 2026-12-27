@@ -49,6 +49,48 @@ const DEFAULT_CERTIFICATES: Certificate[] = [
     pdfUrl:
       "https://raw.githubusercontent.com/AumPauskar/repo-media/main/github.io/hackathons/technisium_certificate_2023.pdf",
   },
+  {
+    title: "Claude Code 101",
+    issuer: "Anthropic",
+    date: "2026",
+    pdfUrl:
+      "https://raw.githubusercontent.com/AumPauskar/repo-media/main/github.io/technical/anthropic/claude-academy-badge-claude-code-101.pdf",
+  },
+  {
+    title: "Introduction to Claude Cowork",
+    issuer: "Anthropic",
+    date: "2026",
+    pdfUrl:
+      "https://raw.githubusercontent.com/AumPauskar/repo-media/main/github.io/technical/anthropic/claude-academy-badge-introduction-to-claude-cowork.pdf",
+  },
+  {
+    title: "Introduction to Claude",
+    issuer: "Anthropic",
+    date: "2026",
+    pdfUrl:
+      "https://raw.githubusercontent.com/AumPauskar/repo-media/main/github.io/technical/anthropic/claude-academy-badge-introduction-to-claude-tag.pdf",
+  },
+  {
+    title: "Data Analytics Essentials",
+    issuer: "HPE",
+    date: "2026",
+    pdfUrl:
+      "https://raw.githubusercontent.com/AumPauskar/repo-media/main/github.io/technical/hpe/da_essential.pdf",
+  },
+  {
+    title: "HPE Certificate",
+    issuer: "HPE",
+    date: "2026",
+    pdfUrl:
+      "https://raw.githubusercontent.com/AumPauskar/repo-media/main/github.io/technical/hpe/hpe.pdf",
+  },
+  {
+    title: "Networking Basics",
+    issuer: "HPE",
+    date: "2026",
+    pdfUrl:
+      "https://raw.githubusercontent.com/AumPauskar/repo-media/main/github.io/technical/hpe/networking_basics.pdf",
+  },
 ];
 
 // Point this to the raw JSON file in your certificates repository
